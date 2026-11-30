@@ -170,6 +170,27 @@ For more information on these options see the man page for snmpcmd,
 the Logging section.  `Snmpcmd` and its man pages are installed with the
 `net-snmp-utils` package.
 
+#### Turning `simp_snmpd::syslog` off with simp/rsyslog 11
+
+simp/rsyslog 11 only purges `/etc/rsyslog.simp.d` when
+`rsyslog::config::purge_rule_dir` is `true`, which the `simp:defaults` profile
+sets. Without the purge, setting `simp_snmpd::syslog` back to `false` leaves
+the rule this module wrote (`99_simp_local/XX_snmpd.conf`) in place, and
+rsyslog keeps writing snmpd messages to the snmpd log file.
+
+To remove it, declare it absent in Hiera:
+
+```yaml
+rsyslog::rules:
+  '99_simp_local/XX_snmpd.conf':
+    ensure: absent
+```
+
+This only takes effect on nodes where the `rsyslog` class is still in the
+catalog, for example through `simp_rsyslog`. Elsewhere, delete the file by
+hand. rsyslog reads the change at its next restart, unless
+`rsyslog::restart_on_change` or the rsyslog service parameters are set.
+
 ### Firewall
 
 If `simp_options` firewall is enabled, it will parse the
