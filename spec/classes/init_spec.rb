@@ -225,6 +225,127 @@ describe 'simp_snmpd' do
 
           it { is_expected.to compile.and_raise_error(%r{failed to create user}) }
         end
+        context 'with SHA-256 and AES-256 as the defaults' do
+          let(:params) do
+            {
+              manage_client: true,
+              defauthtype: 'SHA-256',
+              defprivtype: 'AES-256',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it do
+            is_expected.to contain_snmp__snmpv3_user('snmp_ro').with(
+              authtype: 'SHA',
+              privtype: 'AES',
+            )
+          end
+          it do
+            snmp_config = catalogue.resource('Class', 'snmp')[:snmp_config]
+            expect(snmp_config).to include('defAuthType SHA-256', 'defPrivType AES-256')
+          end
+        end
+        context 'with a user without authtype or privtype' do
+          let(:params) do
+            {
+              defauthtype: 'SHA-256',
+              defprivtype: 'AES-256',
+              v3_users_hash: {
+                newuser: {
+                  authpass: 'Passw0rdPassword',
+                  privpass: 'Passw0rdPassword',
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it do
+            is_expected.to contain_snmp__snmpv3_user('newuser').with(
+              authtype: 'SHA-256',
+              privtype: 'AES-256',
+            )
+          end
+          it { is_expected.to contain_file_line('create-snmpv3-user-newuser').with_line(%r{createUser newuser SHA-256 ".*" AES-256 ".*"}) }
+        end
+        context 'with SHA-256 and AES-256 in the user hash' do
+          let(:params) do
+            {
+              v3_users_hash: {
+                newuser: {
+                  authtype: 'SHA-256',
+                  privtype: 'AES-256',
+                  authpass: 'Passw0rdPassword',
+                  privpass: 'Passw0rdPassword',
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it do
+            is_expected.to contain_snmp__snmpv3_user('newuser').with(
+              authtype: 'SHA-256',
+              privtype: 'AES-256',
+            )
+          end
+        end
+        context 'with fips on and SHA-256/AES-256' do
+          let(:params) do
+            {
+              fips: true,
+              defauthtype: 'SHA-256',
+              defprivtype: 'AES-256',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+        end
+        context 'with MD5 as the default auth type' do
+          let(:params) { { defauthtype: 'MD5' } }
+
+          it { is_expected.to compile.with_all_deps }
+        end
+        context 'with DES as the default priv type' do
+          let(:params) { { defprivtype: 'DES' } }
+
+          if os_facts[:os][:release][:major].to_i >= 9
+            it { is_expected.to compile.and_raise_error(%r{defprivtype.*DES is not supported by net-snmp}) }
+          else
+            it { is_expected.to compile.with_all_deps }
+          end
+        end
+        context 'with DES as privtype in the user hash' do
+          let(:params) do
+            {
+              v3_users_hash: {
+                desuser: {
+                  privtype: 'DES',
+                  authpass: 'Passw0rdPassword',
+                  privpass: 'Passw0rdPassword',
+                },
+              },
+            }
+          end
+
+          if os_facts[:os][:release][:major].to_i >= 9
+            it { is_expected.to compile.and_raise_error(%r{failed to create user desuser.*'DES', which net-snmp does not support}) }
+          else
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_snmp__snmpv3_user('desuser').with_privtype('DES') }
+          end
+        end
+        context 'with fips on and DES as the default priv type' do
+          let(:params) do
+            {
+              fips: true,
+              defprivtype: 'DES',
+            }
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{for use in fips mode}) }
+        end
       end
     end
   end

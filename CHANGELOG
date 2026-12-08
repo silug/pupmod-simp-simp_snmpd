@@ -1,3 +1,11 @@
+* Tue Dec 08 2026 Steven Pritchard <steve@sicura.us> - 3.1.0
+- Accept `SHA-256` for `simp_snmpd::defauthtype` and `AES-256` for
+  `simp_snmpd::defprivtype` and for `authtype`/`privtype` in
+  `simp_snmpd::v3_users_hash`. These need puppet/snmp 8.0.0 or later.
+- Fail compilation when `DES` is selected as the default or a user's privacy
+  type on EL9 and later, where net-snmp does not support it and the user was
+  never created
+
 * Wed Dec 09 2026 Hazel Caballero <hazel@sicura.us> - 3.0.2
 - Added a "Breaking changes in 3.0.0" section to the README
 

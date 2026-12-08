@@ -136,6 +136,12 @@ will create two users:
     first time.  If you need to change them, you will need to use the `snmpusm`
     command, or remove  `/var/lib/net-snmp` and run `puppet` again to
     regenerate all of them.
+  - Each user's `authtype` (`SHA`, `SHA-256` or `MD5`) and `privtype` (`AES`,
+    `AES-256` or `DES`) default to `simp_snmpd::defauthtype` and
+    `simp_snmpd::defprivtype`, which are `SHA` and `AES`.  `SHA-256` and
+    `AES-256` need puppet/snmp 8.0.0 or later.  `DES` is rejected on EL9 and
+    later, where net-snmp does not support it, and `MD5` and `DES` are
+    rejected in FIPS mode.
 
 ### Logging
 

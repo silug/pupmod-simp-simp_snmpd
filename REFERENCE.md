@@ -494,17 +494,24 @@ Default value: `{ 'readaccess' => { 'view' => { 'read' => 'systemview' }, 'group
 
 ##### <a name="-simp_snmpd--defauthtype"></a>`defauthtype`
 
-Data type: `Enum['SHA','MD5']`
+Data type: `Enum['SHA','SHA-256','MD5']`
 
-The default authentication type used for clients.
+The default authentication type used for clients, and for any user in
+`v3_users_hash` that does not set `authtype`.
+
+`SHA-256` requires puppet/snmp 8.0.0 or later.
 
 Default value: `'SHA'`
 
 ##### <a name="-simp_snmpd--defprivtype"></a>`defprivtype`
 
-Data type: `Enum['DES', 'AES']`
+Data type: `Enum['AES','AES-256','DES']`
 
-The default privacy type used for encrypting communication when using usm.
+The default privacy type used for encrypting communication when using usm,
+and for any user in `v3_users_hash` that does not set `privtype`.
+
+`AES-256` requires puppet/snmp 8.0.0 or later. `DES` is rejected on EL9 and
+later, where net-snmp no longer supports it.
 
 Default value: `'AES'`
 
