@@ -6,6 +6,7 @@
 
 #### Table of Contents
 
+1. [Breaking changes in 4.0.0](#breaking-changes-in-400)
 1. [Description](#description)
 2. [Breaking changes in 3.0.0](#breaking-changes-in-300)
 3. [Setup - The basics of getting started with simp_snmp](#setup)
@@ -17,6 +18,15 @@
 6. [Limitations - OS compatibility, etc.](#limitations)
 7. [Development - Guide for contributing to the module](#development)
     * [Acceptance Tests - Beaker env variables](#acceptance-tests)
+
+## Breaking changes in 4.0.0
+
+On EL9 and later, catalog compilation now fails when `DES` is
+`simp_snmpd::defprivtype` or any user's `privtype` in
+`simp_snmpd::v3_users_hash`. net-snmp on those releases has no DES support,
+so snmpd skipped those users. Before upgrading, change `DES` to `AES` (or
+`AES-256`) in Hiera, including a `DES` default that every user overrides.
+EL8 is unaffected.
 
 ## Description
 
