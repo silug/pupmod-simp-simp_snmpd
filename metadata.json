@@ -1,6 +1,6 @@
 {
   "name": "simp-simp_snmpd",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "author": "SIMP Team",
   "summary": "Configures snmpd agent using v3 USM on the client",
   "license": "Apache-2.0",
