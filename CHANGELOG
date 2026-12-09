@@ -1,9 +1,10 @@
 * Tue Dec 08 2026 Steven Pritchard <steve@sicura.us> - 4.0.0
-- BREAKING: Fail compilation when `DES` is selected as
-  `simp_snmpd::defprivtype` or as a user's `privtype` on EL9 and later.
-  net-snmp there does not support DES, so the user was never created. Change
-  `DES` to `AES` (or `AES-256`) in Hiera before upgrading, including a `DES`
-  default that every user overrides.
+- BREAKING: Fail compilation when `simp_snmpd::defprivtype` or a user's
+  `privtype` is not in the new `simp_snmpd::supported_privtypes`. Module data
+  lists `DES` only on EL8, because net-snmp on EL9 and later does not support
+  it and those users were never created. Change `DES` to `AES` (or `AES-256`)
+  in Hiera before upgrading, including a `DES` default that every user
+  overrides.
 - Accept `SHA-256` for `simp_snmpd::defauthtype` and `AES-256` for
   `simp_snmpd::defprivtype` and for `authtype`/`privtype` in
   `simp_snmpd::v3_users_hash`. These need puppet/snmp 8.0.0 or later.

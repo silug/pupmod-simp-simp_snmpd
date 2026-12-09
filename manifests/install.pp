@@ -18,9 +18,8 @@ class simp_snmpd::install {
     }
   }
 
-  # net-snmp on EL9 and later is built without DES support.
-  if $simp_snmpd::defprivtype == 'DES' and Integer($facts['os']['release']['major']) >= 9 {
-    fail("simp_snmpd:  Invalid default privacy type (simp_snmpd::defprivtype): DES is not supported by net-snmp on ${facts['os']['name']} ${facts['os']['release']['major']}.  Use 'AES' or 'AES-256'.")
+  unless $simp_snmpd::defprivtype in $simp_snmpd::supported_privtypes {
+    fail("simp_snmpd:  Invalid default privacy type (simp_snmpd::defprivtype): ${simp_snmpd::defprivtype} is not supported by net-snmp on this system.  Use one of ${join($simp_snmpd::supported_privtypes, ', ')} (simp_snmpd::supported_privtypes).")
   }
 
   # Include directories for further configuration.  The last one wins, so put

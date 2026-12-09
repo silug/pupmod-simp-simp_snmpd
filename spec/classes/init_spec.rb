@@ -311,7 +311,7 @@ describe 'simp_snmpd' do
           let(:params) { { defprivtype: 'DES' } }
 
           if os_facts[:os][:release][:major].to_i >= 9
-            it { is_expected.to compile.and_raise_error(%r{defprivtype.*DES is not supported by net-snmp}) }
+            it { is_expected.to compile.and_raise_error(%r{defprivtype.*DES is not supported by net-snmp on this system}) }
           else
             it { is_expected.to compile.with_all_deps }
           end
@@ -330,11 +330,31 @@ describe 'simp_snmpd' do
           end
 
           if os_facts[:os][:release][:major].to_i >= 9
-            it { is_expected.to compile.and_raise_error(%r{failed to create user desuser.*'DES', which net-snmp does not support}) }
+            it { is_expected.to compile.and_raise_error(%r{failed to create user desuser.*'DES', which net-snmp does not support on this system}) }
           else
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_snmp__snmpv3_user('desuser').with_privtype('DES') }
           end
+        end
+        context 'with DES added to supported_privtypes' do
+          let(:params) do
+            {
+              defprivtype: 'DES',
+              supported_privtypes: ['AES', 'DES'],
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+        end
+        context 'with AES-256 removed from supported_privtypes' do
+          let(:params) do
+            {
+              defprivtype: 'AES-256',
+              supported_privtypes: ['AES'],
+            }
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{defprivtype.*AES-256 is not supported by net-snmp on this system.*Use one of AES}) }
         end
         context 'with fips on and DES as the default priv type' do
           let(:params) do

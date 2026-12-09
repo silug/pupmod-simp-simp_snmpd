@@ -33,9 +33,8 @@ class simp_snmpd::install::vacmusers (
         }
       }
 
-      # net-snmp on EL9 and later is built without DES support.
-      if $_privtype == 'DES' and Integer($facts['os']['release']['major']) >= 9 {
-        fail("simp_snmpd:  failed to create user ${username}.  privtype is set to 'DES', which net-snmp does not support on ${facts['os']['name']} ${facts['os']['release']['major']}.  Use 'AES' or 'AES-256'.")
+      unless $_privtype in $simp_snmpd::supported_privtypes {
+        fail("simp_snmpd:  failed to create user ${username}.  privtype is set to '${_privtype}', which net-snmp does not support on this system.  Use one of ${join($simp_snmpd::supported_privtypes, ', ')} (simp_snmpd::supported_privtypes).")
       }
 
       snmp::snmpv3_user { $username:
