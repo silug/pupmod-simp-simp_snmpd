@@ -126,9 +126,25 @@
 # These are also used to set up view and access directives
 # if specific settings are not used in the hash.
 # @param defauthtype
-#   The default authentication type used for clients.
+#   The default authentication type used for clients, and for any user in
+#   `v3_users_hash` that does not set `authtype`.
+#
+#   `SHA-256` requires puppet/snmp 8.0.0 or later.
 # @param defprivtype
-#   The default privacy type used for encrypting communication when using usm.
+#   The default privacy type used for encrypting communication when using usm,
+#   and for any user in `v3_users_hash` that does not set `privtype`.
+#
+#   `AES-256` requires puppet/snmp 8.0.0 or later and `SHA-256`
+#   authentication: compilation fails when it is paired with `SHA` or `MD5`,
+#   for the default or for a user. Compilation also fails if this, or any
+#   user's `privtype`, is not in `supported_privtypes`.
+# @param supported_privtypes
+#   The privacy types that net-snmp on this system supports. Compilation fails
+#   when `defprivtype` or a user's `privtype` in `v3_users_hash` is not in
+#   this list, because snmpd would skip that user.
+#
+#   Set in module data: net-snmp on EL9 and later has no `DES`, so only EL8
+#   lists it.
 # @param defsecuritymodel
 #   currently simp_snmpd only supports the usm security model.
 # @param defsecuritylevel
@@ -192,8 +208,9 @@ class simp_snmpd (
   String                         $service_config_dir_group  = 'root',
   Boolean                        $include_userdir           = false,
   StdLib::AbsolutePath           $logfile                   = '/var/log/snmpd.log',
-  Enum['SHA','MD5']              $defauthtype               = 'SHA',
-  Enum['DES', 'AES']             $defprivtype               = 'AES',
+  Enum['SHA','SHA-256','MD5']    $defauthtype               = 'SHA',
+  Enum['AES','AES-256','DES']    $defprivtype               = 'AES',
+  Array[Enum['AES','AES-256','DES'], 1] $supported_privtypes,
   Simp_snmpd::Secmodel           $defsecuritymodel          = 'usm',
   Simp_snmpd::Seclevel           $defsecuritylevel          = 'authPriv',
   Simp_snmpd::Vacmlevel          $defvacmlevel               = 'priv',

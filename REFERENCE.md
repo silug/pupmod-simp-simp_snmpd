@@ -118,6 +118,7 @@ The following parameters are available in the `simp_snmpd` class:
 * [`access_hash`](#-simp_snmpd--access_hash)
 * [`defauthtype`](#-simp_snmpd--defauthtype)
 * [`defprivtype`](#-simp_snmpd--defprivtype)
+* [`supported_privtypes`](#-simp_snmpd--supported_privtypes)
 * [`defsecuritymodel`](#-simp_snmpd--defsecuritymodel)
 * [`defsecuritylevel`](#-simp_snmpd--defsecuritylevel)
 * [`defvacmlevel`](#-simp_snmpd--defvacmlevel)
@@ -494,19 +495,41 @@ Default value: `{ 'readaccess' => { 'view' => { 'read' => 'systemview' }, 'group
 
 ##### <a name="-simp_snmpd--defauthtype"></a>`defauthtype`
 
-Data type: `Enum['SHA','MD5']`
+Data type: `Enum['SHA','SHA-256','MD5']`
 
-The default authentication type used for clients.
+The default authentication type used for clients, and for any user in
+`v3_users_hash` that does not set `authtype`.
+
+`SHA-256` requires puppet/snmp 8.0.0 or later.
 
 Default value: `'SHA'`
 
 ##### <a name="-simp_snmpd--defprivtype"></a>`defprivtype`
 
-Data type: `Enum['DES', 'AES']`
+Data type: `Enum['AES','AES-256','DES']`
 
-The default privacy type used for encrypting communication when using usm.
+The default privacy type used for encrypting communication when using usm,
+and for any user in `v3_users_hash` that does not set `privtype`.
+
+`AES-256` requires puppet/snmp 8.0.0 or later and `SHA-256`
+authentication: compilation fails when it is paired with `SHA` or `MD5`,
+for the default or for a user. Compilation also fails if this, or any
+user's `privtype`, is not in `supported_privtypes`.
 
 Default value: `'AES'`
+
+##### <a name="-simp_snmpd--supported_privtypes"></a>`supported_privtypes`
+
+Data type: `Array[Enum['AES','AES-256','DES'], 1]`
+
+The privacy types that net-snmp on this system supports. Compilation fails
+when `defprivtype` or a user's `privtype` in `v3_users_hash` is not in
+this list, because snmpd would skip that user.
+
+Set in module data: net-snmp on EL9 and later has no `DES`, so only EL8
+lists it.
+
+Default value: `['AES', 'AES-256']`
 
 ##### <a name="-simp_snmpd--defsecuritymodel"></a>`defsecuritymodel`
 

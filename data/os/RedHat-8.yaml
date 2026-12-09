@@ -1,0 +1,5 @@
+---
+simp_snmpd::supported_privtypes:
+  - 'AES'
+  - 'AES-256'
+  - 'DES'
