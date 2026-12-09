@@ -6,27 +6,18 @@
 
 #### Table of Contents
 
-1. [Breaking changes in 4.0.0](#breaking-changes-in-400)
 1. [Description](#description)
-2. [Breaking changes in 3.0.0](#breaking-changes-in-300)
-3. [Setup - The basics of getting started with simp_snmp](#setup)
+2. [Breaking changes in 4.0.0](#breaking-changes-in-400)
+3. [Breaking changes in 3.0.0](#breaking-changes-in-300)
+4. [Setup - The basics of getting started with simp_snmp](#setup)
     * [What simp_snmp affects](#what-simp_snmp-affects)
     * [Setup requirements](#setup-requirements)
     * [Beginning with simp_snmp](#beginning-with-simp_snmp)
-4. [Usage - Configuration options and additional functionality](#usage)
-5. [Reference - An under-the-hood peek at what the module is doing and how](#reference)
-6. [Limitations - OS compatibility, etc.](#limitations)
-7. [Development - Guide for contributing to the module](#development)
+5. [Usage - Configuration options and additional functionality](#usage)
+6. [Reference - An under-the-hood peek at what the module is doing and how](#reference)
+7. [Limitations - OS compatibility, etc.](#limitations)
+8. [Development - Guide for contributing to the module](#development)
     * [Acceptance Tests - Beaker env variables](#acceptance-tests)
-
-## Breaking changes in 4.0.0
-
-Catalog compilation now fails when `simp_snmpd::defprivtype` or any user's
-`privtype` in `simp_snmpd::v3_users_hash` is not in
-`simp_snmpd::supported_privtypes`. The module's data lists `DES` only on EL8:
-net-snmp on EL9 and later has no DES support, so snmpd skipped those users.
-Before upgrading, change `DES` to `AES` (or `AES-256` with `SHA-256`) in
-Hiera, including a `DES` default that every user overrides. EL8 is unaffected.
 
 ## Description
 
@@ -59,6 +50,15 @@ with usm authentication.  To configure snmp in a different way use
 puppet-snmp directly.
 
 #TODO add tsm and configure snmp to use encryption
+
+## Breaking changes in 4.0.0
+
+Catalog compilation now fails when `simp_snmpd::defprivtype` or any user's
+`privtype` in `simp_snmpd::v3_users_hash` is not in
+`simp_snmpd::supported_privtypes`. The module's data lists `DES` only on EL8:
+net-snmp on EL9 and later has no DES support, so snmpd skipped those users.
+Before upgrading, change `DES` to `AES` (or `AES-256` with `SHA-256`) in
+Hiera, including a `DES` default that every user overrides. EL8 is unaffected.
 
 ## Breaking changes in 3.0.0
 
