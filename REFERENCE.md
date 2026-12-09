@@ -511,8 +511,10 @@ Data type: `Enum['AES','AES-256','DES']`
 The default privacy type used for encrypting communication when using usm,
 and for any user in `v3_users_hash` that does not set `privtype`.
 
-`AES-256` requires puppet/snmp 8.0.0 or later. Compilation fails if this,
-or any user's `privtype`, is not in `supported_privtypes`.
+`AES-256` requires puppet/snmp 8.0.0 or later and `SHA-256`
+authentication: compilation fails when it is paired with `SHA` or `MD5`,
+for the default or for a user. Compilation also fails if this, or any
+user's `privtype`, is not in `supported_privtypes`.
 
 Default value: `'AES'`
 

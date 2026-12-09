@@ -25,8 +25,8 @@ Catalog compilation now fails when `simp_snmpd::defprivtype` or any user's
 `privtype` in `simp_snmpd::v3_users_hash` is not in
 `simp_snmpd::supported_privtypes`. The module's data lists `DES` only on EL8:
 net-snmp on EL9 and later has no DES support, so snmpd skipped those users.
-Before upgrading, change `DES` to `AES` (or `AES-256`) in Hiera, including a
-`DES` default that every user overrides. EL8 is unaffected.
+Before upgrading, change `DES` to `AES` (or `AES-256` with `SHA-256`) in
+Hiera, including a `DES` default that every user overrides. EL8 is unaffected.
 
 ## Description
 
@@ -149,7 +149,9 @@ will create two users:
   - Each user's `authtype` (`SHA`, `SHA-256` or `MD5`) and `privtype` (`AES`,
     `AES-256` or `DES`) default to `simp_snmpd::defauthtype` and
     `simp_snmpd::defprivtype`, which are `SHA` and `AES`.  `SHA-256` and
-    `AES-256` need puppet/snmp 8.0.0 or later.  A `privtype` that isn't in
+    `AES-256` need puppet/snmp 8.0.0 or later, and `AES-256` needs `SHA-256`
+    authentication (it is rejected with `SHA` or `MD5`).  A `privtype` that
+    isn't in
     `simp_snmpd::supported_privtypes` is rejected (by default, `DES` on EL9
     and later, where net-snmp does not support it), and `MD5` and `DES` are
     rejected in FIPS mode.

@@ -291,6 +291,42 @@ describe 'simp_snmpd' do
             )
           end
         end
+        context 'with AES-256 and the default SHA auth type' do
+          let(:params) { { defprivtype: 'AES-256' } }
+
+          it { is_expected.to compile.and_raise_error(%r{AES-256 needs SHA-256 authentication, but simp_snmpd::defauthtype is SHA}) }
+        end
+        context 'with AES-256 and MD5 in the user hash' do
+          let(:params) do
+            {
+              v3_users_hash: {
+                md5user: {
+                  authtype: 'MD5',
+                  privtype: 'AES-256',
+                  authpass: 'Passw0rdPassword',
+                  privpass: 'Passw0rdPassword',
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{failed to create user md5user.*privtype 'AES-256' needs authtype 'SHA-256', but authtype is 'MD5'}) }
+        end
+        context 'with AES-256 in the user hash inheriting the default SHA auth type' do
+          let(:params) do
+            {
+              v3_users_hash: {
+                shauser: {
+                  privtype: 'AES-256',
+                  authpass: 'Passw0rdPassword',
+                  privpass: 'Passw0rdPassword',
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{failed to create user shauser.*needs authtype 'SHA-256', but authtype is 'SHA'}) }
+        end
         context 'with fips on and SHA-256/AES-256' do
           let(:params) do
             {
@@ -349,6 +385,7 @@ describe 'simp_snmpd' do
         context 'with AES-256 removed from supported_privtypes' do
           let(:params) do
             {
+              defauthtype: 'SHA-256',
               defprivtype: 'AES-256',
               supported_privtypes: ['AES'],
             }
