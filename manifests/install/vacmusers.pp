@@ -37,13 +37,6 @@ class simp_snmpd::install::vacmusers (
         fail("simp_snmpd:  failed to create user ${username}.  privtype is set to '${_privtype}', which net-snmp does not support on this system.  Use one of ${join($simp_snmpd::supported_privtypes, ', ')} (simp_snmpd::supported_privtypes).")
       }
 
-      # puppet/snmp's snmpv3_usm_hash() truncates keys but never extends them,
-      # so with a SHA-1 or MD5 digest its AES-256 key never matches the one
-      # net-snmp stores, and snmpd is restarted on every run.
-      if $_privtype == 'AES-256' and $_authtype != 'SHA-256' {
-        fail("simp_snmpd:  failed to create user ${username}.  privtype 'AES-256' needs authtype 'SHA-256', but authtype is '${_authtype}'.  Set authtype to 'SHA-256', or use privtype 'AES'.")
-      }
-
       snmp::snmpv3_user { $username:
         authpass => $_authpass,
         authtype => $_authtype,

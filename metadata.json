@@ -1,6 +1,6 @@
 {
   "name": "simp-simp_snmpd",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "author": "SIMP Team",
   "summary": "Configures snmpd agent using v3 USM on the client",
   "license": "Apache-2.0",
@@ -19,7 +19,7 @@
     },
     {
       "name": "puppet/snmp",
-      "version_requirement": ">= 5.1.0 < 9.0.0"
+      "version_requirement": ">= 8.1.0 < 9.0.0"
     },
     {
       "name": "puppetlabs/stdlib",

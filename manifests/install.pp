@@ -22,13 +22,6 @@ class simp_snmpd::install {
     fail("simp_snmpd:  Invalid default privacy type (simp_snmpd::defprivtype): ${simp_snmpd::defprivtype} is not supported by net-snmp on this system.  Use one of ${join($simp_snmpd::supported_privtypes, ', ')} (simp_snmpd::supported_privtypes).")
   }
 
-  # puppet/snmp's snmpv3_usm_hash() truncates keys but never extends them, so
-  # with a SHA-1 or MD5 digest its AES-256 key never matches the one net-snmp
-  # stores, and snmpd is restarted on every run.
-  if $simp_snmpd::defprivtype == 'AES-256' and $simp_snmpd::defauthtype != 'SHA-256' {
-    fail("simp_snmpd:  Invalid default privacy type (simp_snmpd::defprivtype): AES-256 needs SHA-256 authentication, but simp_snmpd::defauthtype is ${simp_snmpd::defauthtype}.  Set simp_snmpd::defauthtype to 'SHA-256', or use 'AES'.")
-  }
-
   # Include directories for further configuration.  The last one wins, so put
   # user directory after simp, so they can include files to override, change,
   # and add to what simp creates.

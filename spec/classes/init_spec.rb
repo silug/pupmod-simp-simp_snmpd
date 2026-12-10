@@ -292,40 +292,49 @@ describe 'simp_snmpd' do
           end
         end
         context 'with AES-256 and the default SHA auth type' do
-          let(:params) { { defprivtype: 'AES-256' } }
+          let(:params) { { manage_client: true, defprivtype: 'AES-256' } }
 
-          it { is_expected.to compile.and_raise_error(%r{AES-256 needs SHA-256 authentication, but simp_snmpd::defauthtype is SHA}) }
-        end
-        context 'with AES-256 and MD5 in the user hash' do
-          let(:params) do
-            {
-              v3_users_hash: {
-                md5user: {
-                  authtype: 'MD5',
-                  privtype: 'AES-256',
-                  authpass: 'Passw0rdPassword',
-                  privpass: 'Passw0rdPassword',
-                },
-              },
-            }
+          it { is_expected.to compile.with_all_deps }
+          it do
+            snmp_config = catalogue.resource('Class', 'snmp')[:snmp_config]
+            expect(snmp_config).to include('defAuthType SHA', 'defPrivType AES-256')
           end
-
-          it { is_expected.to compile.and_raise_error(%r{failed to create user md5user.*privtype 'AES-256' needs authtype 'SHA-256', but authtype is 'MD5'}) }
         end
-        context 'with AES-256 in the user hash inheriting the default SHA auth type' do
-          let(:params) do
-            {
-              v3_users_hash: {
-                shauser: {
-                  privtype: 'AES-256',
-                  authpass: 'Passw0rdPassword',
-                  privpass: 'Passw0rdPassword',
+        # Engine and keys as stored by net-snmp 5.9.1 for
+        # `createUser <user> <authtype> "authpass123" AES-256 "privpass456"`.
+        {
+          'SHA' => ['0x9736aa91737c6d98d34d9bc214f1273fc0ae3b29', '0x445e237b2f3e6884865237ee48f94431dabf8583c99bba67122906bffccc9605'],
+          'MD5' => ['0xfeb3148f9a92d541b72472cce49a36d7', '0x70ca98972b44a8df72cf471d9fdae6444cdc58593ad005a2a7963670816350d0'],
+        }.each do |authtype, (authhash, privhash)|
+          context "with an existing #{authtype}/AES-256 user in the user hash" do
+            let(:facts) do
+              os_facts.merge(
+                snmpv3_user: {
+                  'aes256user' => {
+                    'engine' => '0x80001f88808cbaf97fabc71a6b00000000',
+                    'authhash' => authhash,
+                    'privhash' => privhash,
+                  },
                 },
-              },
-            }
-          end
+              )
+            end
+            let(:params) do
+              {
+                v3_users_hash: {
+                  aes256user: {
+                    authtype: authtype,
+                    privtype: 'AES-256',
+                    authpass: 'authpass123',
+                    privpass: 'privpass456',
+                  },
+                },
+              }
+            end
 
-          it { is_expected.to compile.and_raise_error(%r{failed to create user shauser.*needs authtype 'SHA-256', but authtype is 'SHA'}) }
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_snmp__snmpv3_user('aes256user').with(authtype: authtype, privtype: 'AES-256') }
+            it { is_expected.not_to contain_file_line('create-snmpv3-user-aes256user') }
+          end
         end
         context 'with fips on and SHA-256/AES-256' do
           let(:params) do
