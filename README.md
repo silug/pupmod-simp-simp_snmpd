@@ -149,9 +149,14 @@ will create two users:
   - Each user's `authtype` (`SHA`, `SHA-256` or `MD5`) and `privtype` (`AES`,
     `AES-256` or `DES`) default to `simp_snmpd::defauthtype` and
     `simp_snmpd::defprivtype`, which are `SHA` and `AES`.  A `privtype` that
-    isn't in `simp_snmpd::supported_privtypes` is rejected (by default, `DES` on EL9
-    and later, where net-snmp does not support it), and `MD5` and `DES` are
-    rejected in FIPS mode.
+    isn't in `simp_snmpd::supported_privtypes` is rejected (by default, `DES`
+    on EL9 and later, where net-snmp does not support it), and `MD5` and `DES`
+    are rejected in FIPS mode.
+  - For `AES-256`, use `SHA-256` authentication if the user must work with
+    any SNMP manager.  With `SHA` or `MD5`, net-snmp extends the `AES-256`
+    key as described in draft-blumenthal-aes-usm-04, and managers that use
+    the Reeder (Cisco) extension (`AES-256C` in net-snmp) can't talk to the
+    user.
 
 ### Logging
 

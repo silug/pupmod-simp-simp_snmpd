@@ -222,32 +222,30 @@ Keep routing SIMP feature toggles through `simplib::lookup('simp_options::*', {
 
 ## Dependencies
 
-Module dependencies (from `metadata.json`):
+`metadata.json` is the source of truth for version ranges, the runtime
+requirement and the supported OS matrix; don't copy them here.
 
-- `simp/simplib` `>= 4.9.0 < 8.0.0` (provides `simplib::lookup`,
+Module dependencies:
+
+- `simp/simplib` (provides `simplib::lookup`,
   `simplib::assert_optional_dependency`, `simplib::passgen`, and the `Simplib::*`
   types).
-- `puppet/snmp` `>= 5.1.0 < 9.0.0` (the upstream Net-SNMP module — provides
-  `class { 'snmp' }` and the `snmp::snmpv3_user` define this module drives).
-- `puppetlabs/stdlib` `>= 8.0.0 < 11.0.0` (provides `Stdlib::*` types and
-  `pick()`).
+- `puppet/snmp` (the upstream Net-SNMP module — provides `class { 'snmp' }` and
+  the `snmp::snmpv3_user` define this module drives).
+- `puppetlabs/stdlib` (provides `Stdlib::*` types and `pick()`).
 
-Optional dependencies (from `metadata.json` `simp.optional_dependencies`), each
+Optional dependencies (`simp.optional_dependencies` in `metadata.json`), each
 enforced at runtime by `simplib::assert_optional_dependency` only when its
 `simp_options` toggle is on:
 
-- `simp/iptables` `>= 6.5.3 < 11.0.0` (`config/firewall.pp`)
-- `simp/rsyslog` `>= 7.6.0 < 12.0.0` (`config/logging.pp`)
-- `simp/logrotate` `>= 6.5.0 < 8.0.0` (`config/logging.pp`)
-- `simp/rsync` `>= 6.1.1 < 9.0.0` (`rsync.pp`)
+- `simp/iptables` (`config/firewall.pp`)
+- `simp/rsyslog` (`config/logging.pp`)
+- `simp/logrotate` (`config/logging.pp`)
+- `simp/rsync` (`rsync.pp`)
 
-Runtime requirement (from `metadata.json` `requirements`): `puppet
->= 7.0.0 < 9.0.0`. This is an **older baseline** that still names `puppet`. SIMP
-is migrating Puppet → OpenVox; when `metadata.json` switches this to `openvox`,
-update this line (and the `Gemfile` gem, below) to match.
-
-Supported OS matrix (from `metadata.json`): CentOS 9/10; RedHat 8/9/10;
-OracleLinux 8/9/10; Rocky 8/9/10; AlmaLinux 8/9/10.
+The runtime requirement in `metadata.json` still names `puppet`, an older
+baseline. SIMP is migrating Puppet → OpenVox; when `metadata.json` switches it
+to `openvox`, update the `Gemfile` gem (below) to match.
 
 ## Repository layout
 

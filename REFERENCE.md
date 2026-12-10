@@ -509,6 +509,13 @@ Data type: `Enum['AES','AES-256','DES']`
 The default privacy type used for encrypting communication when using usm,
 and for any user in `v3_users_hash` that does not set `privtype`.
 
+With `SHA` or `MD5` authentication, net-snmp extends the `AES-256` key
+as described in draft-blumenthal-aes-usm-04. Managers that use the
+Reeder (Cisco) extension instead, which net-snmp calls `AES-256C`,
+derive a different key and can't talk to these users. `SHA-256` with
+`AES-256` needs no key extension, so it is the pairing that works with
+any manager.
+
 Compilation fails if this, or any user's `privtype`, is not in
 `supported_privtypes`.
 

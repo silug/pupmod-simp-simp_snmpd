@@ -1,8 +1,11 @@
 * Thu Dec 10 2026 Steven Pritchard <steve@sicura.us> - 4.1.0
 - Allow `AES-256` privacy with `SHA` and `MD5` authentication, for the
   default and for users. puppet/snmp 8.1.0 computes their keys the way
-  net-snmp does, so snmpd is no longer restarted on every run.
-- Require puppet/snmp 8.1.0 or later.
+  net-snmp does, so these users no longer cause snmpd to restart on every
+  run. `SHA-256` with `AES-256` remains the pairing that works with any SNMP
+  manager.
+- Require puppet/snmp 8.1.0 or later. Upgrade puppet/snmp before, or together
+  with, this release.
 
 * Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 4.0.0
 - BREAKING: Fail compilation when `simp_snmpd::defprivtype` or a user's

@@ -30,6 +30,28 @@ describe 'simp_snmpd class' do
         snmp_rw:
           authpass: 'KeepItSecret'
           privpass: 'KeepItSafe'
+        sha_aes256:
+          authtype: 'SHA'
+          privtype: 'AES-256'
+          authpass: 'KeepItSecret'
+          privpass: 'KeepItSafe'
+        md5_aes256:
+          authtype: 'MD5'
+          privtype: 'AES-256'
+          authpass: 'KeepItSecret'
+          privpass: 'KeepItSafe'
+        sha256_aes256:
+          authtype: 'SHA-256'
+          privtype: 'AES-256'
+          authpass: 'KeepItSecret'
+          privpass: 'KeepItSafe'
+      simp_snmpd::group_hash:
+        readonly_group:
+          secname:
+            - snmp_ro
+            - sha_aes256
+            - md5_aes256
+            - sha256_aes256
       # Listen on all interfaces
       simp_snmpd::agentaddress:
       - udp:161
@@ -147,6 +169,15 @@ describe 'simp_snmpd class' do
         expect(result.stdout).to include('SNMPv2-MIB::sysLocation.0 = STRING: Unknown')
         result = on(node, '/usr/bin/snmpwalk -u snmp_rw -X KeepItSafe -A KeepItSecret localhost .1')
         expect(result.stdout).to include('SNMPv2-MIB::sysLocation.0 = STRING: Unknown')
+      end
+      # The idempotency check above also covers these users: a key that
+      # doesn't match what net-snmp stored makes snmp::snmpv3_user recreate
+      # the user and restart snmpd on every run.
+      { 'sha_aes256' => 'SHA', 'md5_aes256' => 'MD5', 'sha256_aes256' => 'SHA-256' }.each do |user, authtype|
+        it "returns snmp data for #{authtype}/AES-256 user #{user}" do
+          result = on(node, "/usr/bin/snmpwalk -v 3 -l authPriv -u #{user} -a #{authtype} -A KeepItSecret -x AES-256 -X KeepItSafe localhost sysLocation.0")
+          expect(result.stdout).to include('SNMPv2-MIB::sysLocation.0 = STRING: Unknown')
+        end
       end
       it 'does not work for undefined users' do
         result = on(node, '/usr/bin/snmpwalk -u snmp_rx -X KeepItSafe -A KeepItSecret localhost 0', { acceptable_exit_codes: [0, 1] })
